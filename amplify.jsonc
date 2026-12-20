@@ -1,0 +1,9 @@
+{
+  // AWS Amplify Gen 3 — BijliSaathi (Vite static app, Basic $0 plan)
+  "name": "bijlisaathi",
+  "deploy": {
+    "install": "npm install",
+    "build": "npm run build",
+    "output_directory": "dist"
+  }
+}

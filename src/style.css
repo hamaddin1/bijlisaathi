@@ -1,0 +1,34 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0b1220;color:#eef2f7}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#111c33;position:sticky;top:0}
+.logo{font-size:22px;font-weight:800;color:#ffd23f}
+.tools button{margin-left:8px;padding:8px 14px;border-radius:999px;border:1px solid #33507e;background:#16263f;color:#eef2f7;font-size:15px;cursor:pointer}
+.tools button.on{background:#ffd23f;color:#111;border-color:#ffd23f}
+main{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+main.big{font-size:22px}main.big h1{font-size:34px}main.big h2{font-size:27px}
+.tagline{font-size:19px;color:#c7d5ea;margin:4px 0 16px}
+.lbl{display:block;font-weight:700;margin-bottom:6px}
+select,input{width:100%;padding:13px;border-radius:12px;border:1px solid #33507e;background:#16263f;color:#eef2f7;font-size:17px}
+.card{background:#111c33;border:1px solid #22385e;border-radius:18px;padding:18px;margin-top:16px}
+.card h2{margin:0 0 12px;font-size:21px}
+.status{display:flex;gap:14px;align-items:center}
+.status h1{margin:0;font-size:27px}.status p{margin:6px 0 0;color:#c7d5ea}
+.dot{width:26px;height:26px;border-radius:50%;flex:none}
+.status.on .dot{background:#2ecc71;box-shadow:0 0 18px #2ecc71}
+.status.off .dot{background:#e74c3c;box-shadow:0 0 18px #e74c3c}
+.timeline{display:flex;flex-wrap:wrap;gap:10px}
+.slot{background:#16263f;border:1px solid #33507e;border-radius:12px;padding:10px 14px;font-weight:700}
+.slot.active{background:#5b1a1a;border-color:#e74c3c}
+.arrow{color:#ffd23f;margin:0 6px}
+.demo{color:#8fa6c4;font-size:14px;margin:12px 0 0}
+.bar{height:16px;border-radius:999px;background:#2ecc71;overflow:hidden}
+.bar .gone{height:100%;background:#e74c3c;transition:width .4s}
+.repnums{color:#c7d5ea}
+.btnrow{display:flex;gap:12px}
+.btnrow button{flex:1;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer}
+.danger{background:#e74c3c;color:#fff}.good{background:#2ecc71;color:#08130c}
+.thanks{color:#2ecc71;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid label{font-weight:700}.grid input,.grid select{margin-top:6px}
+.backup{font-size:20px}.backup strong{color:#ffd23f}.backup span{color:#8fa6c4;font-size:15px}
+.heat ul{margin:0;padding-left:22px;line-height:1.7}
+footer{text-align:center;color:#8fa6c4;margin-top:26px;font-size:14px}

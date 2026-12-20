@@ -48,7 +48,7 @@ const T = {
     notifNote: 'یہ صرف ترجیحات ہیں — ابھی کوئی اطلاعی سروس منسلک نہیں، اس لیے کوئی اطلاع نہیں بھیجی جائے گی۔',
     notifOpts: { before: 'کٹوتی سے پہلے یاد دہانی', restored: 'بجلی واپس آنے کی خبر', status: 'علاقے کی حالت بدلنے پر', community: 'کمیونٹی الرٹ' },
     impact: 'سماجی اثر (DEMO)', impactNote: 'یہ اعداد صرف DEMO ڈیٹا سے ہیں — اصل اثر کا دعویٰ نہیں۔',
-    impactLabels: { total: 'کل کمیونٹی رپورٹیں', areas: 'علاقے شامل', outage: 'تصدیق شدہ کٹوتی رپورٹیں', restored: 'واپسی کی رپورٹیں', contributors: 'فعال شراکت دار', households: 'متوقع گھرانے (اندازہ)' },
+    impactLabels: { total: 'کل کمیونٹی رپورٹیں', areas: 'علاقے شامل', outage: 'تصدیق شدہ کٹوتی والے علاقے', restored: 'واپسی کی رپورٹیں', contributors: 'فعال شراکت دار', households: 'متوقع گھرانے (اندازہ)' },
     about: 'مسئلہ، حل اور اثر',
     problem: 'مسئلہ: لوڈشیڈنگ والے علاقوں میں خاندانوں — خاص طور پر بزرگوں، بچوں اور چھوٹی دکانوں — کو نہیں پتا بجلی کب جائے گی، کب آئے گی، اور UPS کتنی دیر چلے گا۔ گرمی میں یہ صحت کا مسئلہ ہے۔',
     solution: 'حل: BijliSaathi علاقے کا متوقع شیڈول، پڑوسیوں کی ایک ٹیپ رپورٹ سے تصدیق شدہ حالت، اور سادہ UPS حساب اردو/انگریزی میں دیتا ہے — بغیر سائن اپ کے۔',
@@ -101,7 +101,7 @@ const T = {
     notifNote: 'Preferences only — no notification service is connected yet, so no notifications will be sent.',
     notifOpts: { before: 'Reminder before load-shedding', restored: 'Electricity restoration alert', status: 'Area status changes', community: 'Community alerts' },
     impact: 'Social impact (DEMO)', impactNote: 'These numbers come from DEMO data only — not a claim of real impact.',
-    impactLabels: { total: 'Total community reports', areas: 'Areas covered', outage: 'Verified outage reports', restored: 'Restoration reports', contributors: 'Active contributors', households: 'Estimated households reached' },
+    impactLabels: { total: 'Total community reports', areas: 'Areas covered', outage: 'Areas with verified outage', restored: 'Restoration reports', contributors: 'Active contributors', households: 'Estimated households reached' },
     about: 'Problem, solution & impact',
     problem: 'Problem: in load-shedding areas, families — especially elders, children and small shops — do not know when power will cut, when it will return, or how long their UPS will last. In summer heat this is a health issue.',
     solution: 'Solution: BijliSaathi shows the expected area schedule, a verified status from neighbours’ one-tap reports, and simple UPS maths in Urdu/English — no sign-up needed.',
@@ -120,14 +120,36 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
+// Stored state is untrusted (old versions, corruption, tampering): sanitize
+// every field on load so bad storage can never crash the app or inject markup.
+const numOr = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : d);
 let lang = store.get('bs-lang', 'ur');
+if (lang !== 'ur' && lang !== 'en') lang = 'ur';
 let areaId = store.get('bs-area', AREAS[0].id);
-let big = store.get('bs-big', false);
-let contrast = store.get('bs-contrast', false);
-let onboarded = store.get('bs-onboarded', false);
+if (!AREAS.some(a => a.id === areaId)) areaId = AREAS[0].id;
+let big = store.get('bs-big', false) === true;
+let contrast = store.get('bs-contrast', false) === true;
+let onboarded = store.get('bs-onboarded', false) === true;
 let myReports = store.get('bs-my-reports', {}); // { areaId: [{kind, at, corrected}] }
-let notifPrefs = store.get('bs-notif', { before: true, restored: true, status: false, community: false });
-let ups = store.get('bs-ups', { voltage: 12, ah: 100, type: 'lead-acid', health: 90, dod: 50, efficiency: 85, loadW: 198, outageHours: 2 });
+if (!myReports || typeof myReports !== 'object' || Array.isArray(myReports)) myReports = {};
+for (const k of Object.keys(myReports)) {
+  myReports[k] = (Array.isArray(myReports[k]) ? myReports[k] : [])
+    .filter(r => r && (r.kind === 'gone' || r.kind === 'back') && Number.isFinite(r.at))
+    .map(r => ({ kind: r.kind, at: r.at, corrected: r.corrected === true }));
+}
+const notifDefaults = { before: true, restored: true, status: false, community: false };
+const storedNotif = store.get('bs-notif', {});
+let notifPrefs = { ...notifDefaults };
+if (storedNotif && typeof storedNotif === 'object' && !Array.isArray(storedNotif))
+  for (const k of Object.keys(notifDefaults)) if (k in storedNotif) notifPrefs[k] = storedNotif[k] === true;
+const upsDefaults = { voltage: 12, ah: 100, type: 'lead-acid', health: 90, dod: 50, efficiency: 85, loadW: 198, outageHours: 2 };
+const storedUps = store.get('bs-ups', {});
+let ups = { ...upsDefaults };
+if (storedUps && typeof storedUps === 'object' && !Array.isArray(storedUps)) {
+  for (const k of ['voltage', 'ah', 'health', 'dod', 'efficiency', 'loadW', 'outageHours'])
+    ups[k] = numOr(storedUps[k], upsDefaults[k]);
+  if (BATTERY_TYPES[storedUps.type]) ups.type = storedUps.type;
+}
 let toast = '';
 let showOnboard = !onboarded;
 
@@ -232,7 +254,7 @@ function render() {
       <h3>${t.upcoming}</h3>
       <ul class="plain">${upcoming.map(u => `<li>${u.dayOffset ? t.tomorrow : t.today} · <span dir="ltr">${fmtH(u.startH)} → ${fmtH(u.endH)}</span>${u.active ? ' 🔴' : ''}</li>`).join('')}</ul>
       <h3>${t.history}</h3>
-      <ul class="plain">${reports.slice(0, 5).map(r => `<li>${r.kind === 'gone' ? '🔴' : '🟢'} ${r.kind === 'gone' ? t.gone.replace('⚡ ', '') : t.back.replace('⚡ ', '')} · ${fmtTime(r.at)} · ${ago(r.at, t)} ${r.demo ? `<span class="badge">${t.demoReport}</span>` : ''}</li>`).join('') || `<li>${t.never}</li>`}</ul>
+      <ul class="plain">${reports.slice(0, 5).map(r => `<li>${r.kind === 'gone' ? '🔴' : '🟢'} ${r.kind === 'gone' ? t.gone.replace('⚡ ', '') : t.back.replace('⚡ ', '')} · ${fmtTime(r.at)} · ${ago(r.at, t)} · ${r.mine ? t.yourReport : t.demoReport}${r.corrected ? ` (${t.corrected})` : ''}</li>`).join('') || `<li>${t.never}</li>`}</ul>
       <h3>${t.officialVs}</h3>
       <p class="demo">${t.officialNote}</p>
     </section>
@@ -317,13 +339,18 @@ function render() {
   bind(t);
 }
 
+function closeOnboard() {
+  showOnboard = false; onboarded = true; store.set('bs-onboarded', true);
+  render(); $('#home').scrollIntoView({ behavior: 'smooth' });
+}
+document.addEventListener('keydown', (e) => { if (showOnboard && e.key === 'Escape') closeOnboard(); });
+
 function bind(t) {
   $('#langBtn').onclick = () => { lang = lang === 'ur' ? 'en' : 'ur'; store.set('bs-lang', lang); toast = ''; render(); };
   $('#bigBtn').onclick = () => { big = !big; store.set('bs-big', big); render(); };
   $('#contrastBtn').onclick = () => { contrast = !contrast; store.set('bs-contrast', contrast); render(); };
-  const closeOnboard = () => { showOnboard = false; onboarded = true; store.set('bs-onboarded', true); render(); $('#home').scrollIntoView({ behavior: 'smooth' }); };
   $('#demoBtn').onclick = () => { if (showOnboard) closeOnboard(); else $('#schedule').scrollIntoView({ behavior: 'smooth' }); };
-  if ($('#obDemo')) $('#obDemo').onclick = closeOnboard;
+  if ($('#obDemo')) { $('#obDemo').onclick = closeOnboard; $('#obDemo').focus(); }
   if ($('#obStart')) $('#obStart').onclick = closeOnboard;
 
   $('#provSel').onchange = (e) => { const c = citiesOf(e.target.value)[0]; areaId = areasOf(c)[0].id; store.set('bs-area', areaId); toast = ''; render(); };
@@ -345,7 +372,10 @@ function bind(t) {
     const mine = myReports[areaId] || [];
     const check = canReport(mine, kind);
     if (!check.ok) { toast = check.reason === 'duplicate' ? t.duplicate : t.cooldown; render(); return; }
-    if (check.correction) mine.forEach(r => { if (!r.corrected) r.corrected = true; });
+    if (check.correction) {
+      const latest = [...mine].filter(r => !r.corrected).sort((x, y) => y.at - x.at)[0];
+      if (latest) latest.corrected = true;
+    }
     mine.push({ kind, at: Date.now() });
     myReports[areaId] = mine;
     store.set('bs-my-reports', myReports);
@@ -384,4 +414,7 @@ document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
 document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
 $('#app').innerHTML = `<div class="loading" role="status"><img src="/icon.svg" alt="" width="64" height="64"><p>${T[lang].loading}</p></div>`;
 setTimeout(render, 350);
-setInterval(() => { if (!showOnboard && document.activeElement.tagName !== 'INPUT') render(); }, 60000);
+setInterval(() => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (!showOnboard && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) render();
+}, 60000);

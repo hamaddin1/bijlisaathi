@@ -4,37 +4,37 @@
 // file invents one.
 
 export const AREAS = [
-  { id: 'lahore-johar', province: 'Punjab', city: 'Lahore', name: 'Johar Town', locality: 'Block H',
+  { id: 'lahore-johar', ur: 'لاہور جوہر ٹاؤن پنجاب', province: 'Punjab', city: 'Lahore', name: 'Johar Town', locality: 'Block H',
     slots: [[6, 7], [10, 11], [14, 15], [18, 19], [22, 23]],
     seed: [ ['gone', 12], ['gone', 20], ['gone', 35], ['gone', 48], ['back', 130] ] },
-  { id: 'lahore-model', province: 'Punjab', city: 'Lahore', name: 'Model Town', locality: 'Block C',
+  { id: 'lahore-model', ur: 'لاہور ماڈل ٹاؤن پنجاب', province: 'Punjab', city: 'Lahore', name: 'Model Town', locality: 'Block C',
     slots: [[7, 8], [12, 13], [17, 18], [21, 22]],
     seed: [ ['back', 25], ['back', 40], ['back', 55], ['gone', 200] ] },
-  { id: 'karachi-nazimabad', province: 'Sindh', city: 'Karachi', name: 'Nazimabad', locality: 'Block 3',
+  { id: 'karachi-nazimabad', ur: 'کراچی ناظم آباد سندھ', province: 'Sindh', city: 'Karachi', name: 'Nazimabad', locality: 'Block 3',
     slots: [[7, 8], [11, 12], [15, 17], [20, 21]],
     seed: [ ['gone', 8], ['gone', 15], ['gone', 22], ['gone', 40], ['gone', 70], ['back', 180] ] },
-  { id: 'karachi-gulshan', province: 'Sindh', city: 'Karachi', name: 'Gulshan-e-Iqbal', locality: 'Block 13',
+  { id: 'karachi-gulshan', ur: 'کراچی گلشن اقبال سندھ', province: 'Sindh', city: 'Karachi', name: 'Gulshan-e-Iqbal', locality: 'Block 13',
     slots: [[8, 9], [13, 14], [18, 20]],
     seed: [ ['gone', 30] ] },
-  { id: 'islamabad-g11', province: 'Islamabad Capital Territory', city: 'Islamabad', name: 'G-11', locality: 'G-11/2',
+  { id: 'islamabad-g11', ur: 'اسلام آباد جی گیارہ', province: 'Islamabad Capital Territory', city: 'Islamabad', name: 'G-11', locality: 'G-11/2',
     slots: [[9, 10], [15, 16], [20, 21]],
     seed: [ ['back', 18], ['back', 33], ['back', 60] ] },
-  { id: 'islamabad-f8', province: 'Islamabad Capital Territory', city: 'Islamabad', name: 'F-8', locality: 'F-8/3',
+  { id: 'islamabad-f8', ur: 'اسلام آباد ایف آٹھ', province: 'Islamabad Capital Territory', city: 'Islamabad', name: 'F-8', locality: 'F-8/3',
     slots: [[10, 11], [16, 17]],
     seed: [] },
-  { id: 'rawalpindi-satellite', province: 'Punjab', city: 'Rawalpindi', name: 'Satellite Town', locality: 'Block A',
+  { id: 'rawalpindi-satellite', ur: 'راولپنڈی سیٹلائٹ ٹاؤن پنجاب', province: 'Punjab', city: 'Rawalpindi', name: 'Satellite Town', locality: 'Block A',
     slots: [[6, 7], [11, 12], [16, 17], [19, 20], [23, 24]],
     seed: [ ['gone', 45], ['back', 50] ] },
-  { id: 'faisalabad-madina', province: 'Punjab', city: 'Faisalabad', name: 'Madina Town', locality: 'Street 5',
+  { id: 'faisalabad-madina', ur: 'فیصل آباد مدینہ ٹاؤن پنجاب', province: 'Punjab', city: 'Faisalabad', name: 'Madina Town', locality: 'Street 5',
     slots: [[5, 6], [9, 10], [13, 14], [17, 18], [21, 22]],
     seed: [ ['back', 10], ['back', 28], ['gone', 90], ['back', 44] ] },
-  { id: 'multan-gulgasht', province: 'Punjab', city: 'Multan', name: 'Gulgasht Colony', locality: 'Block B',
+  { id: 'multan-gulgasht', ur: 'ملتان گلگشت کالونی پنجاب', province: 'Punjab', city: 'Multan', name: 'Gulgasht Colony', locality: 'Block B',
     slots: [[6, 8], [12, 13], [16, 17], [19, 21]],
     seed: [ ['gone', 16], ['gone', 29], ['gone', 52] ] },
-  { id: 'peshawar-hayatabad', province: 'Khyber Pakhtunkhwa', city: 'Peshawar', name: 'Hayatabad', locality: 'Phase 3',
+  { id: 'peshawar-hayatabad', ur: 'پشاور حیات آباد خیبر پختونخوا', province: 'Khyber Pakhtunkhwa', city: 'Peshawar', name: 'Hayatabad', locality: 'Phase 3',
     slots: [[8, 9], [12, 13], [16, 18], [21, 22]],
     seed: [ ['back', 14], ['back', 37], ['back', 65], ['gone', 150] ] },
-  { id: 'quetta-satellite', province: 'Balochistan', city: 'Quetta', name: 'Satellite Town', locality: 'Block 4',
+  { id: 'quetta-satellite', ur: 'کوئٹہ سیٹلائٹ ٹاؤن بلوچستان', province: 'Balochistan', city: 'Quetta', name: 'Satellite Town', locality: 'Block 4',
     slots: [[5, 7], [11, 12], [15, 16], [18, 20]],
     seed: [ ['gone', 21], ['gone', 39] ] },
 ];
@@ -45,7 +45,7 @@ export const areasOf = (city) => AREAS.filter(a => a.city === city);
 export const searchAreas = (q) => {
   const s = String(q || '').trim().toLowerCase();
   if (!s) return [];
-  return AREAS.filter(a => `${a.province} ${a.city} ${a.name} ${a.locality}`.toLowerCase().includes(s));
+  return AREAS.filter(a => `${a.province} ${a.city} ${a.name} ${a.locality} ${a.ur || ''}`.toLowerCase().includes(s));
 };
 
 // --- Schedule (demo estimate) -------------------------------------------------
@@ -86,11 +86,14 @@ export const RECENT_MS = 90 * 60000; // reports older than 90 min don't set live
 // independent reports and >=70% agreeing. 1–2 reports or a split = unverified.
 // No recent reports = no information (we never guess).
 export function communityStatus(reports, now = Date.now()) {
-  const recent = reports.filter(r => !r.corrected && now - r.at <= RECENT_MS);
+  // Ignore future-dated reports beyond a 5-minute clock-skew tolerance:
+  // a tampered or wrong-clock timestamp must not fake a live status.
+  const valid = reports.filter(r => r.at <= now + 5 * 60000);
+  const recent = valid.filter(r => !r.corrected && now - r.at <= RECENT_MS);
   const gone = recent.filter(r => r.kind === 'gone').length;
   const back = recent.filter(r => r.kind === 'back').length;
   const total = gone + back;
-  const lastAt = reports.length ? Math.max(...reports.map(r => r.at)) : null;
+  const lastAt = valid.length ? Math.max(...valid.map(r => r.at)) : null;
   if (!total) return { state: 'none', gone, back, total, confidence: 0, lastAt };
   const majority = gone >= back ? 'gone' : 'back';
   const confidence = Math.round((Math.max(gone, back) / total) * 100);
@@ -106,7 +109,7 @@ export function communityStatus(reports, now = Date.now()) {
 // 'cooldown' if any report within 30 seconds, else ok. An opposite-kind
 // report after the cooldown is a correction and is allowed.
 export function canReport(myReports, kind, now = Date.now()) {
-  const mine = myReports.filter(r => !r.corrected).sort((a, b) => b.at - a.at);
+  const mine = myReports.filter(r => !r.corrected && r.at <= now + 5 * 60000).sort((a, b) => b.at - a.at);
   const last = mine[0];
   if (!last) return { ok: true };
   const ageMs = now - last.at;

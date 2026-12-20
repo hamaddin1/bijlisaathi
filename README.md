@@ -50,7 +50,7 @@ will last. In summer heat this is a health issue, not just an inconvenience.
 ```bash
 npm install
 npm run dev      # local development
-npm test         # logic unit tests (node:test)
+npm test         # logic unit tests + advanced QA interaction audit (node:test)
 npm run build    # production build into dist/
 ```
 

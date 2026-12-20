@@ -1,6 +1,6 @@
 :root{
   --navy:#0a1f44; --navy2:#10295c; --navy3:#16336e; --yellow:#ffd23f; --white:#ffffff;
-  --ink:#eef2f7; --muted:#b9c8e2; --line:#2a4780; --red:#e74c3c; --green:#2ecc71;
+  --ink:#eef2f7; --muted:#b9c8e2; --line:#2a4780; --red:#c0392b; --green:#2ecc71;
   --radius:18px;
 }
 *{box-sizing:border-box}
@@ -15,15 +15,17 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
   padding:12px 18px;background:rgba(10,31,68,.96);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--yellow)}
 .logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;color:var(--yellow);letter-spacing:.3px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--navy3);color:var(--white);font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}
+.tools button{min-height:44px;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--navy3);color:var(--white);font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}
 .tools button:hover{transform:translateY(-1px)}
 .tools button.on{background:var(--yellow);color:#111;border-color:var(--yellow)}
 button.accent{background:var(--yellow);color:#111;border-color:var(--yellow);font-weight:900}
 nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:var(--navy2)}
-nav a{color:var(--white);text-decoration:none;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line)}
+nav a{min-height:44px;display:inline-flex;align-items:center;color:var(--white);text-decoration:none;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line)}
 nav a:hover{background:var(--yellow);color:#111}
 main{max-width:760px;margin:0 auto;padding:20px 16px 44px}
 main.big{font-size:22px}main.big h2{font-size:29px}main.big .status-line{font-size:32px}
+main.big input,main.big select,main.big button{font-size:20px}
+main.big .btnrow button{font-size:23px}main.big .demo{font-size:17px}main.big .mini strong{font-size:23px}
 .tagline{font-size:21px;font-weight:900;color:var(--yellow);margin:6px 0 2px;text-align:center}
 .sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:17px}
 .demo-banner{background:#3a2f05;border:1px solid var(--yellow);color:#ffe9a8;border-radius:14px;padding:12px 14px;font-weight:700}
@@ -40,7 +42,7 @@ select,input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--l
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
 .grid3 label,.grid label{font-weight:800}
 .search-results{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.hit{text-align:start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--navy3);color:var(--white);font-size:16px;cursor:pointer}
+.hit{min-height:44px;text-align:start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--navy3);color:var(--white);font-size:16px;cursor:pointer}
 .hit:hover{border-color:var(--yellow)}
 .selected{font-size:18px}
 .status-line{font-size:27px;font-weight:900;margin:8px 0}
@@ -59,7 +61,7 @@ select,input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--l
 .danger{background:var(--red);color:#fff}.good{background:var(--green);color:#08130c}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .addload{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{padding:9px 13px;border-radius:999px;border:1px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:800;cursor:pointer}
+.chip{min-height:44px;padding:9px 13px;border-radius:999px;border:1px solid var(--yellow);background:transparent;color:var(--yellow);font-weight:800;cursor:pointer}
 .chip:hover{background:var(--yellow);color:#111}
 .bar{height:16px;border-radius:999px;background:var(--navy3);overflow:hidden;border:1px solid var(--line)}
 .bar .fill{height:100%;background:linear-gradient(90deg,var(--green),var(--yellow));transition:width .4s}

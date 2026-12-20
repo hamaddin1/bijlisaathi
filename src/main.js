@@ -1,136 +1,387 @@
 import './style.css';
+import {
+  AREAS, provinces, citiesOf, areasOf, searchAreas, scheduleStatus, upcomingSlots,
+  seedReports, communityStatus, canReport, BATTERY_TYPES, validateUps, upsCalc, demoImpact,
+} from './logic.js';
 
-// Seeded demo areas with typical load-shedding slots (demo data, clearly labelled).
-const AREAS = [
-  { id:'lahore-johar', city:'Lahore', name:'Johar Town', slots:[[6,7],[10,11],[14,15],[18,19],[22,23]], reports:{gone:14,back:3} },
-  { id:'karachi-nazimabad', city:'Karachi', name:'Nazimabad', slots:[[7,8],[11,12],[15,17],[20,21]], reports:{gone:22,back:5} },
-  { id:'faisalabad-madina', city:'Faisalabad', name:'Madina Town', slots:[[5,6],[9,10],[13,14],[17,18],[21,22]], reports:{gone:8,back:9} },
-  { id:'multan-gulgasht', city:'Multan', name:'Gulgasht', slots:[[6,8],[12,13],[16,17],[19,21]], reports:{gone:17,back:2} },
-  { id:'peshawar-hayatabad', city:'Peshawar', name:'Hayatabad', slots:[[8,9],[12,13],[16,18],[21,22]], reports:{gone:6,back:11} },
-  { id:'quetta-satellite', city:'Quetta', name:'Satellite Town', slots:[[5,7],[11,12],[15,16],[18,20]], reports:{gone:19,back:4} },
-];
+const TAGLINE = 'Bijli ka haal, ab sab ke saath — BijliSaathi Pakistan.';
 
 const T = {
-  ur:{ tagline:'Bijli kab jayegi, kab aayegi — pehle se pata ho.', area:'Apna ilaqa chunein', nowOn:'Bijli abhi hai', nowOff:'Bijli gayi hui hai',
-    nextCut:'Agli katauti', backAt:'Bijli wapas', in:'mein', schedule:'Aaj ka schedule', demo:'Demo data — asal schedule apni bijli company se confirm karein',
-    report:'Community report', gone:'Bijli gayi', back:'Bijli aa gayi', people:'logon ne report kiya', thanks:'Shukriya! Aap ki report shamil ho gayi.',
-    ups:'UPS Battery Planner', battery:'Battery (Ah)', fans:'Pankhay', lights:'Lights', fridge:'Fridge hai?', yes:'Haan', no:'Nahi',
-    backup:'Takreeban backup', hours:'ghantay', advice:'Mashwara', heat:'Garmi mein hifazat', bigText:'Baray haroof',
-    heatTips:['Pani zyada piyen, khaas tor par buzurg aur bachay.','Katauti se pehle pani ki bottle fridge mein rakh dein.','Dopehar ki katauti mein thandi, hawa-daar jagah par rahen.','Buzurgon ko har ghantay check karein.'],
-    load:'Load', watt:'watt' },
-  en:{ tagline:'Know when the power goes — and when it comes back.', area:'Choose your area', nowOn:'Power is ON now', nowOff:'Power is OFF now',
-    nextCut:'Next cut', backAt:'Power back', in:'in', schedule:"Today's schedule", demo:'Demo data — confirm the real schedule with your power company',
-    report:'Community report', gone:'Power went', back:'Power is back', people:'people reported', thanks:'Thank you! Your report was added.',
-    ups:'UPS Battery Planner', battery:'Battery (Ah)', fans:'Fans', lights:'Lights', fridge:'Fridge?', yes:'Yes', no:'No',
-    backup:'Estimated backup', hours:'hours', advice:'Advice', heat:'Heat safety', bigText:'Large text',
-    heatTips:['Drink more water, especially elders and children.','Chill a water bottle before the cut starts.','Stay in a cool, ventilated place during midday cuts.','Check on elderly family members every hour.'],
-    load:'Load', watt:'watts' },
+  ur: {
+    tagline: 'لوڈشیڈنگ کا وقت، کمیونٹی کی تازہ خبر اور UPS بیٹری کا حساب — سب ایک جگہ۔',
+    exploreDemo: 'ڈیمو دیکھیں', demoBanner: 'DEMO ڈیٹا — یہ اصل بجلی کمپنی کا شیڈول نہیں ہے۔ اصل شیڈول اپنی بجلی کمپنی سے تصدیق کریں۔',
+    nav: { home: 'ہوم', schedule: 'شیڈول', report: 'رپورٹ', ups: 'UPS', tips: 'مشورے', impact: 'اثر' },
+    chooseArea: 'اپنا علاقہ منتخب کریں', province: 'صوبہ', city: 'شہر', area: 'علاقہ', search: 'محلہ تلاش کریں…',
+    searchLabel: 'محلہ تلاش کریں', noResults: 'کوئی علاقہ نہیں ملا۔',
+    dashboard: 'آج کا حال', selected: 'منتخب علاقہ', lastUpdated: 'آخری تازہ کاری', never: 'ابھی کوئی رپورٹ نہیں',
+    status: { available: '🟢 بجلی موجود ہے', outage: '🔴 بجلی گئی ہوئی ہے', unverified: '🟡 غیر تصدیق شدہ کمیونٹی رپورٹ', none: '⚪ حالیہ معلومات نہیں' },
+    leaning: { gone: 'زیادہ رپورٹیں: بجلی گئی', back: 'زیادہ رپورٹیں: بجلی آ گئی' },
+    confidence: 'اعتماد', reports: 'رپورٹیں', verifiedNote: 'تصدیق شدہ: کم از کم 3 آزاد رپورٹیں اور 70٪ اتفاق۔',
+    nextOutage: 'اگلی متوقع کٹوتی', restoration: 'متوقع واپسی', estimate: 'کمیونٹی/ڈیمو اندازہ — سرکاری شیڈول نہیں',
+    in: 'میں', schedule: 'آج کا شیڈول', upcoming: 'آنے والی کٹوتیاں', history: 'پچھلا ریکارڈ',
+    today: 'آج', tomorrow: 'کل', officialVs: 'سرکاری بمقابلہ کمیونٹی',
+    officialNote: 'ابھی کوئی سرکاری بجلی کمپنی (LESCO، K-Electric وغیرہ) کا شیڈول منسلک نہیں ہے۔ یہاں دکھایا گیا وقت صرف DEMO / کمیونٹی اندازہ ہے، سرکاری اعلان نہیں۔',
+    reportTitle: 'کمیونٹی رپورٹ — ایک ٹیپ', gone: '⚡ بجلی گئی', back: '⚡ بجلی آ گئی',
+    latestReports: 'تازہ رپورٹیں', demoReport: 'DEMO', yourReport: 'آپ کی رپورٹ', corrected: 'درست کی گئی',
+    thanks: 'شکریہ! آپ کی رپورٹ شامل ہو گئی۔', duplicate: 'آپ نے ابھی یہی رپورٹ بھیجی ہے — دہرائی گئی رپورٹ نہیں لی گئی۔',
+    cooldown: 'ذرا رکیں، پھر رپورٹ کریں۔', correctionDone: 'آپ کی پچھلی رپورٹ درست کر دی گئی ہے۔',
+    ups: 'UPS بیٹری پلانر', voltage: 'وولٹیج (V)', ah: 'بیٹری (Ah)', battType: 'بیٹری کی قسم',
+    types: { 'lead-acid': 'لیڈ ایسڈ', tubular: 'ٹیوبلر', lithium: 'لیتھیم' },
+    health: 'بیٹری صحت (%)', dod: 'استعمال کی حد DoD (%)', eff: 'انورٹر کارکردگی (%)',
+    load: 'کل لوڈ (واٹ)', outageH: 'متوقع کٹوتی (گھنٹے)', addLoad: 'لوڈ شامل کریں:',
+    appliances: { fan: 'پنکھا 75W', light: 'LED 12W', fridge: 'فریج 150W', tv: 'ٹی وی 100W' },
+    usable: 'قابلِ استعمال توانائی', backup: 'متوقع بیک اپ', hours: 'گھنٹے', remaining: 'کٹوتی کے بعد بیٹری باقی',
+    advice: 'مشورہ', lasts: 'بیک اپ پوری کٹوتی کے لیے کافی ہے۔',
+    reduce: (w, max) => `لوڈ تقریباً ${w} واٹ کم کریں (زیادہ سے زیادہ ${max} واٹ رکھیں) — فریج بند کریں یا ایک پنکھا کم چلائیں۔`,
+    upsDisclaimer: 'اصل بیک اپ بیٹری کی عمر، درجہ حرارت اور لوڈ کی تبدیلی پر منحصر ہے۔ یہ صرف اندازہ ہے۔',
+    invalid: 'براہ کرم درست قدریں لکھیں۔',
+    tips: 'بجلی بچانے کے مشورے',
+    tipGroups: [
+      ['پنکھا اور LED', ['چھت والا پنکھا AC سے کہیں کم بجلی لیتا ہے۔', 'پرانے بلب LED سے بدلیں — 12 واٹ LED تقریباً 60 واٹ بلب جتنی روشنی دیتا ہے۔']],
+      ['فریج کا انتظام', ['کٹوتی میں فریج بار بار نہ کھولیں، ٹھنڈک برقرار رہے گی۔', 'کٹوتی سے پہلے پانی کی بوتل فریزر میں رکھ دیں۔']],
+      ['UPS بیٹری کی دیکھ بھال', ['لیڈ ایسڈ بیٹری کا پانی ہر ماہ چیک کریں (صرف ڈسٹلڈ واٹر)۔', 'بیٹری کو مکمل خالی نہ ہونے دیں، عمر کم ہو جاتی ہے۔']],
+      ['لوڈ کا انتظام', ['کٹوتی میں صرف ضروری پنکھے اور لائٹس چلائیں۔', 'بھاری چیزیں (استری، موٹر) بجلی آنے پر چلائیں۔']],
+    ],
+    heat: 'گرمی میں حفاظت',
+    heatTips: ['پانی زیادہ پئیں، خاص طور پر بزرگ اور بچے۔', 'دوپہر کی کٹوتی میں ٹھنڈی، ہوا دار جگہ پر رہیں۔', 'بزرگوں کو ہر گھنٹے چیک کریں۔'],
+    notif: 'اطلاعات کی ترجیحات',
+    notifNote: 'یہ صرف ترجیحات ہیں — ابھی کوئی اطلاعی سروس منسلک نہیں، اس لیے کوئی اطلاع نہیں بھیجی جائے گی۔',
+    notifOpts: { before: 'کٹوتی سے پہلے یاد دہانی', restored: 'بجلی واپس آنے کی خبر', status: 'علاقے کی حالت بدلنے پر', community: 'کمیونٹی الرٹ' },
+    impact: 'سماجی اثر (DEMO)', impactNote: 'یہ اعداد صرف DEMO ڈیٹا سے ہیں — اصل اثر کا دعویٰ نہیں۔',
+    impactLabels: { total: 'کل کمیونٹی رپورٹیں', areas: 'علاقے شامل', outage: 'تصدیق شدہ کٹوتی رپورٹیں', restored: 'واپسی کی رپورٹیں', contributors: 'فعال شراکت دار', households: 'متوقع گھرانے (اندازہ)' },
+    about: 'مسئلہ، حل اور اثر',
+    problem: 'مسئلہ: لوڈشیڈنگ والے علاقوں میں خاندانوں — خاص طور پر بزرگوں، بچوں اور چھوٹی دکانوں — کو نہیں پتا بجلی کب جائے گی، کب آئے گی، اور UPS کتنی دیر چلے گا۔ گرمی میں یہ صحت کا مسئلہ ہے۔',
+    solution: 'حل: BijliSaathi علاقے کا متوقع شیڈول، پڑوسیوں کی ایک ٹیپ رپورٹ سے تصدیق شدہ حالت، اور سادہ UPS حساب اردو/انگریزی میں دیتا ہے — بغیر سائن اپ کے۔',
+    impactText: 'اثر: بروقت خبر سے گھر پانی، دوا اور بچوں کی پڑھائی کا بندوبست پہلے کر سکتے ہیں، اور بزرگ گرمی میں محفوظ رہ سکتے ہیں۔',
+    privacy: 'رازداری اور ڈیٹا کی شفافیت: کوئی اکاؤنٹ نہیں، کوئی ذاتی ڈیٹا جمع نہیں ہوتا۔ آپ کی رپورٹیں اور ترجیحات صرف اسی فون/براؤزر میں محفوظ ہیں۔ DEMO ڈیٹا واضح طور پر DEMO لکھا ہے؛ کوئی جعلی لائیو یا سرکاری ڈیٹا نہیں دکھایا جاتا۔',
+    onboardTitle: 'BijliSaathi میں خوش آمدید ⚡',
+    onboardBody: 'اپنا علاقہ چنیں، بجلی کی حالت دیکھیں، ایک ٹیپ سے پڑوسیوں کو خبر دیں، اور UPS بیک اپ کا حساب لگائیں۔ یہ ڈیمو ہے — تمام ڈیٹا DEMO لکھا ہے۔',
+    start: 'شروع کریں', bigText: 'بڑے حروف', contrast: 'زیادہ کنٹراسٹ', language: 'زبان بدلیں',
+    footer: 'BijliSaathi · #social-good · AWS Amplify Your Ideas · DEMO ڈیٹا، سرکاری شیڈول نہیں',
+    loading: 'لوڈ ہو رہا ہے…', skip: 'مواد پر جائیں', ago: 'پہلے', min: 'منٹ', hr: 'گھنٹہ',
+  },
+  en: {
+    tagline: 'Load-shedding times, fresh community reports and UPS battery maths — in one place.',
+    exploreDemo: 'Explore Demo', demoBanner: 'DEMO data — this is not an official utility schedule. Confirm the real schedule with your power company.',
+    nav: { home: 'Home', schedule: 'Schedule', report: 'Report', ups: 'UPS', tips: 'Tips', impact: 'Impact' },
+    chooseArea: 'Choose your area', province: 'Province', city: 'City', area: 'Area', search: 'Search your neighbourhood…',
+    searchLabel: 'Search neighbourhood', noResults: 'No area found.',
+    dashboard: "Today's status", selected: 'Selected area', lastUpdated: 'Last updated', never: 'No reports yet',
+    status: { available: '🟢 Electricity Available', outage: '🔴 Electricity Outage', unverified: '🟡 Unverified Community Report', none: '⚪ No Recent Information' },
+    leaning: { gone: 'Most reports: power went', back: 'Most reports: power is back' },
+    confidence: 'Confidence', reports: 'reports', verifiedNote: 'Verified = at least 3 independent reports with 70% agreement.',
+    nextOutage: 'Expected next outage', restoration: 'Expected restoration', estimate: 'Community/demo estimate — not an official schedule',
+    in: 'in', schedule: "Today's schedule", upcoming: 'Upcoming outages', history: 'History',
+    today: 'Today', tomorrow: 'Tomorrow', officialVs: 'Official vs community',
+    officialNote: 'No official utility (LESCO, K-Electric, …) schedule is connected yet. Times shown here are DEMO / community estimates only, never official announcements.',
+    reportTitle: 'Community report — one tap', gone: '⚡ BIJLI GAYI', back: '⚡ BIJLI AA GAYI',
+    latestReports: 'Latest reports', demoReport: 'DEMO', yourReport: 'Your report', corrected: 'corrected',
+    thanks: 'Thank you! Your report was added.', duplicate: 'You just sent this same report — duplicate not counted.',
+    cooldown: 'Please wait a moment, then report.', correctionDone: 'Your previous report was corrected.',
+    ups: 'UPS Battery Planner', voltage: 'Voltage (V)', ah: 'Battery (Ah)', battType: 'Battery type',
+    types: { 'lead-acid': 'Lead-acid', tubular: 'Tubular', lithium: 'Lithium' },
+    health: 'Battery health (%)', dod: 'Depth of discharge (%)', eff: 'Inverter efficiency (%)',
+    load: 'Total load (watts)', outageH: 'Expected outage (hours)', addLoad: 'Add load:',
+    appliances: { fan: 'Fan 75W', light: 'LED 12W', fridge: 'Fridge 150W', tv: 'TV 100W' },
+    usable: 'Usable energy', backup: 'Expected backup', hours: 'hours', remaining: 'Battery remaining after outage',
+    advice: 'Advice', lasts: 'Backup should last the full outage.',
+    reduce: (w, max) => `Reduce load by about ${w}W (keep at most ${max}W) — switch the fridge off or run one less fan.`,
+    upsDisclaimer: 'Actual backup depends on battery age, temperature and load variation. This is an estimate.',
+    invalid: 'Please enter valid values.',
+    tips: 'Smart electricity saving tips',
+    tipGroups: [
+      ['Fan & LED usage', ['A ceiling fan uses far less power than an AC.', 'Replace old bulbs with LEDs — a 12W LED gives about as much light as a 60W bulb.']],
+      ['Refrigerator management', ['Do not open the fridge repeatedly during a cut; the cold will last.', 'Chill a water bottle in the freezer before the cut.']],
+      ['UPS battery maintenance', ['Check lead-acid battery water monthly (distilled water only).', 'Never let the battery fully empty; it shortens its life.']],
+      ['Load management', ['During cuts run only essential fans and lights.', 'Use heavy items (iron, motor) when power is back.']],
+    ],
+    heat: 'Heat safety',
+    heatTips: ['Drink more water, especially elders and children.', 'Stay in a cool, ventilated place during midday cuts.', 'Check on elderly family members every hour.'],
+    notif: 'Notification preferences',
+    notifNote: 'Preferences only — no notification service is connected yet, so no notifications will be sent.',
+    notifOpts: { before: 'Reminder before load-shedding', restored: 'Electricity restoration alert', status: 'Area status changes', community: 'Community alerts' },
+    impact: 'Social impact (DEMO)', impactNote: 'These numbers come from DEMO data only — not a claim of real impact.',
+    impactLabels: { total: 'Total community reports', areas: 'Areas covered', outage: 'Verified outage reports', restored: 'Restoration reports', contributors: 'Active contributors', households: 'Estimated households reached' },
+    about: 'Problem, solution & impact',
+    problem: 'Problem: in load-shedding areas, families — especially elders, children and small shops — do not know when power will cut, when it will return, or how long their UPS will last. In summer heat this is a health issue.',
+    solution: 'Solution: BijliSaathi shows the expected area schedule, a verified status from neighbours’ one-tap reports, and simple UPS maths in Urdu/English — no sign-up needed.',
+    impactText: 'Impact: timely news lets homes arrange water, medicine and children’s study in advance, and keeps elders safer in the heat.',
+    privacy: 'Privacy & data transparency: no account, no personal data collected. Your reports and preferences stay only in this browser. DEMO data is clearly labelled DEMO; no fake live or official data is ever shown.',
+    onboardTitle: 'Welcome to BijliSaathi ⚡',
+    onboardBody: 'Pick your area, see the power status, tell neighbours with one tap, and calculate your UPS backup. This is a demo — all data is labelled DEMO.',
+    start: 'Get started', bigText: 'Large text', contrast: 'High contrast', language: 'Switch language',
+    footer: 'BijliSaathi · #social-good · AWS Amplify Your Ideas · DEMO data, not an official schedule',
+    loading: 'Loading…', skip: 'Skip to content', ago: 'ago', min: 'min', hr: 'hr',
+  },
 };
 
-let lang = localStorage.getItem('bs-lang') || 'ur';
-let areaId = localStorage.getItem('bs-area') || AREAS[0].id;
-let big = localStorage.getItem('bs-big') === '1';
-let myReports = JSON.parse(localStorage.getItem('bs-reports') || '{}');
-let thanked = false;
-let ups = { ah: 100, fans: 2, lights: 4, fridge: false };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+
+let lang = store.get('bs-lang', 'ur');
+let areaId = store.get('bs-area', AREAS[0].id);
+let big = store.get('bs-big', false);
+let contrast = store.get('bs-contrast', false);
+let onboarded = store.get('bs-onboarded', false);
+let myReports = store.get('bs-my-reports', {}); // { areaId: [{kind, at, corrected}] }
+let notifPrefs = store.get('bs-notif', { before: true, restored: true, status: false, community: false });
+let ups = store.get('bs-ups', { voltage: 12, ah: 100, type: 'lead-acid', health: 90, dod: 50, efficiency: 85, loadW: 198, outageHours: 2 });
+let toast = '';
+let showOnboard = !onboarded;
 
 const $ = (s) => document.querySelector(s);
-const area = () => AREAS.find(a => a.id === areaId);
-const fmt = (h) => { const hh = ((h % 24) + 24) % 24; const ap = hh < 12 ? 'AM' : 'PM'; const d = hh % 12 === 0 ? 12 : hh % 12; return `${d}:00 ${ap}`; };
+const area = () => AREAS.find(a => a.id === areaId) || AREAS[0];
+const myFor = (id) => (myReports[id] || []).map(r => ({ ...r, mine: true }));
+const allFor = (a) => [...seedReports(a), ...myFor(a.id)].sort((x, y) => y.at - x.at);
+const fmtH = (h) => { const hh = ((h % 24) + 24) % 24; const ap = hh < 12 ? 'AM' : 'PM'; const d = hh % 12 === 0 ? 12 : hh % 12; return `${d}:00 ${ap}`; };
+const fmtTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
+const ago = (ms, t) => {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  return m < 60 ? `${m} ${t.min} ${t.ago}` : `${Math.floor(m / 60)} ${t.hr} ${m % 60} ${t.min} ${t.ago}`;
+};
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function statusNow(a, now = new Date()) {
-  const h = now.getHours() + now.getMinutes() / 60;
-  for (const [s, e] of a.slots) if (h >= s && h < e) return { off: true, until: e, mins: Math.round((e - h) * 60) };
-  const next = a.slots.find(([s]) => s > h) || a.slots[0];
-  const mins = Math.round(((next[0] > h ? next[0] : next[0] + 24) - h) * 60);
-  return { off: false, until: next[0], mins };
-}
-const dur = (m) => m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`;
-
-function backupHours() {
-  const loadW = ups.fans * 75 + ups.lights * 12 + (ups.fridge ? 150 : 0);
-  const usableWh = ups.ah * 12 * 0.5; // 50% depth of discharge, lead-acid
-  return { loadW, hours: loadW ? usableWh / loadW : 0 };
+function upsResultHtml(t) {
+  const errs = validateUps(ups);
+  if (errs.length) return `<p class="error" role="alert">${t.invalid}</p>`;
+  const r = upsCalc(ups);
+  const advice = r.lastsOutage ? t.lasts : t.reduce(r.reduceByW, r.maxLoadW);
+  return `
+    <div class="ups-out" aria-live="polite">
+      <p>${t.usable}: <strong dir="ltr">${r.usableWh} Wh</strong></p>
+      <p class="backup">${t.backup}: <strong dir="ltr">${r.backupHours.toFixed(1)} ${t.hours}</strong></p>
+      <div class="bar" role="img" aria-label="${t.remaining}: ${r.remainingPct}%">
+        <div class="fill" style="width:${r.remainingPct}%"></div>
+      </div>
+      <p>${t.remaining}: <strong dir="ltr">${r.remainingPct}%</strong></p>
+      <p><strong>${t.advice}:</strong> ${advice}</p>
+      <p class="demo">${t.upsDisclaimer}</p>
+    </div>`;
 }
 
 function render() {
-  const t = T[lang], a = area(), st = statusNow(a);
-  const rep = { gone: a.reports.gone + (myReports[a.id] === 'gone' ? 1 : 0), back: a.reports.back + (myReports[a.id] === 'back' ? 1 : 0) };
-  const total = rep.gone + rep.back, gonePct = Math.round(rep.gone / total * 100);
-  const bk = backupHours();
-  const advice = bk.hours >= 4 ? (lang==='ur'?'Backup acha hai. Fridge katauti mein band rakhen to aur barhega.':'Good backup. Keep the fridge off during cuts to extend it.')
-    : bk.hours >= 2 ? (lang==='ur'?'Theek hai, lekin lambi katauti mein pankha kam kar dein.':'OK, but reduce fans during long cuts.')
-    : (lang==='ur'?'Backup kam hai — sirf lights aur ek pankha chalain, ya bari battery sochein.':'Low backup — run only lights and one fan, or consider a bigger battery.');
+  const t = T[lang], a = area();
+  const reports = allFor(a);
+  const cs = communityStatus(reports);
+  const sched = scheduleStatus(a);
+  const upcoming = upcomingSlots(a, new Date(), 3);
+  const impact = demoImpact(Object.fromEntries(AREAS.map(x => [x.id, allFor(x)])));
+  const verifiedOutage = AREAS.filter(x => communityStatus(allFor(x)).state === 'outage').length;
 
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('contrast', contrast);
+
   $('#app').innerHTML = `
+  <a class="skip" href="#home">${t.skip}</a>
   <header>
-    <div class="logo">⚡ BijliSaathi</div>
+    <div class="logo"><img src="/icon.svg" alt="" width="34" height="34"> BijliSaathi</div>
     <div class="tools">
-      <button id="langBtn" aria-label="Language">${lang === 'ur' ? 'English' : 'اردو'}</button>
-      <button id="bigBtn" aria-label="${t.bigText}" class="${big ? 'on' : ''}">A+</button>
+      <button id="demoBtn" class="accent">${t.exploreDemo}</button>
+      <button id="langBtn" aria-label="${t.language}">${lang === 'ur' ? 'English' : 'اردو'}</button>
+      <button id="bigBtn" aria-label="${t.bigText}" aria-pressed="${big}" class="${big ? 'on' : ''}">A+</button>
+      <button id="contrastBtn" aria-label="${t.contrast}" aria-pressed="${contrast}" class="${contrast ? 'on' : ''}">◐</button>
     </div>
   </header>
-  <main class="${big ? 'big' : ''}">
-    <p class="tagline">${t.tagline}</p>
-    <label class="lbl" for="areaSel">${t.area}</label>
-    <select id="areaSel">${AREAS.map(x => `<option value="${x.id}" ${x.id===areaId?'selected':''}>${x.city} — ${x.name}</option>`).join('')}</select>
+  <nav aria-label="Sections">
+    ${Object.entries(t.nav).map(([k, v]) => `<a href="#${k}">${v}</a>`).join('')}
+  </nav>
+  <main id="home" class="${big ? 'big' : ''}">
+    <p class="tagline" dir="ltr">${TAGLINE}</p>
+    <p class="sub">${t.tagline}</p>
+    <p class="demo-banner" role="note">⚠️ ${t.demoBanner}</p>
+    ${toast ? `<p class="toast" role="status" aria-live="polite">${toast}</p>` : ''}
 
-    <section class="card status ${st.off ? 'off' : 'on'}">
-      <div class="dot"></div>
-      <div>
-        <h1>${st.off ? t.nowOff : t.nowOn}</h1>
-        <p>${st.off ? t.backAt : t.nextCut}: <strong>${fmt(st.until)}</strong> (${t.in} ${dur(st.mins)})</p>
+    <section class="card" aria-labelledby="areaH">
+      <h2 id="areaH">${t.chooseArea}</h2>
+      <label class="lbl" for="search">${t.searchLabel}</label>
+      <input id="search" type="search" placeholder="${t.search}" autocomplete="off">
+      <div id="searchResults" class="search-results"></div>
+      <div class="grid3">
+        <label>${t.province}<select id="provSel">${provinces().map(p => `<option ${p === a.province ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+        <label>${t.city}<select id="citySel">${citiesOf(a.province).map(c => `<option ${c === a.city ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+        <label>${t.area}<select id="areaSel">${areasOf(a.city).map(x => `<option value="${x.id}" ${x.id === areaId ? 'selected' : ''}>${x.name} — ${x.locality}</option>`).join('')}</select></label>
       </div>
     </section>
 
-    <section class="card">
-      <h2>${t.schedule} — ${a.city}, ${a.name}</h2>
-      <div class="timeline">${a.slots.map(([s,e]) => {
+    <section class="card status-card" aria-labelledby="dashH">
+      <h2 id="dashH">${t.dashboard}</h2>
+      <p class="selected">${t.selected}: <strong>${a.city} — ${a.name}, ${a.locality}</strong> <span class="badge">DEMO</span></p>
+      <p class="status-line" role="status" aria-live="polite">${t.status[cs.state]}</p>
+      ${cs.state === 'unverified' ? `<p>${t.leaning[cs.leaning]}</p>` : ''}
+      <p>${t.confidence}: <strong dir="ltr">${cs.confidence}%</strong> · ${cs.total} ${t.reports} (🔴 ${cs.gone} / 🟢 ${cs.back})</p>
+      <p class="demo">${t.verifiedNote}</p>
+      <div class="grid2">
+        <div class="mini"><span>${sched.off ? t.restoration : t.nextOutage}</span>
+          <strong dir="ltr">${fmtH(sched.until)}</strong> <span>(${t.in} ${dur(sched.mins)})</span></div>
+        <div class="mini"><span>${t.lastUpdated}</span>
+          <strong>${cs.lastAt ? `${fmtTime(cs.lastAt)} · ${ago(cs.lastAt, t)}` : t.never}</strong></div>
+      </div>
+      <p class="demo">${t.estimate}</p>
+    </section>
+
+    <section class="card" id="schedule" aria-labelledby="schedH">
+      <h2 id="schedH">${t.schedule} — ${a.city}, ${a.name} <span class="badge">DEMO</span></h2>
+      <div class="timeline">${a.slots.map(([s, e]) => {
         const h = new Date().getHours();
-        return `<div class="slot ${h>=s&&h<e?'active':''}"><span>${fmt(s)}</span><span class="arrow">→</span><span>${fmt(e)}</span></div>`;
+        return `<div class="slot ${h >= s && h < e ? 'active' : ''}"><span dir="ltr">${fmtH(s)}</span><span class="arrow" aria-hidden="true">→</span><span dir="ltr">${fmtH(e)}</span></div>`;
       }).join('')}</div>
-      <p class="demo">${t.demo}</p>
+      <h3>${t.upcoming}</h3>
+      <ul class="plain">${upcoming.map(u => `<li>${u.dayOffset ? t.tomorrow : t.today} · <span dir="ltr">${fmtH(u.startH)} → ${fmtH(u.endH)}</span>${u.active ? ' 🔴' : ''}</li>`).join('')}</ul>
+      <h3>${t.history}</h3>
+      <ul class="plain">${reports.slice(0, 5).map(r => `<li>${r.kind === 'gone' ? '🔴' : '🟢'} ${r.kind === 'gone' ? t.gone.replace('⚡ ', '') : t.back.replace('⚡ ', '')} · ${fmtTime(r.at)} · ${ago(r.at, t)} ${r.demo ? `<span class="badge">${t.demoReport}</span>` : ''}</li>`).join('') || `<li>${t.never}</li>`}</ul>
+      <h3>${t.officialVs}</h3>
+      <p class="demo">${t.officialNote}</p>
     </section>
 
-    <section class="card">
-      <h2>${t.report}</h2>
-      <div class="bar"><div class="gone" style="width:${gonePct}%"></div></div>
-      <p class="repnums">🔴 ${rep.gone} ${t.people} “${t.gone}” · 🟢 ${rep.back} “${t.back}”</p>
+    <section class="card" id="report" aria-labelledby="repH">
+      <h2 id="repH">${t.reportTitle}</h2>
       <div class="btnrow">
-        <button id="repGone" class="danger">${t.gone}</button>
-        <button id="repBack" class="good">${t.back}</button>
+        <button id="repGone" class="danger" aria-label="${t.gone}">${t.gone}</button>
+        <button id="repBack" class="good" aria-label="${t.back}">${t.back}</button>
       </div>
-      ${thanked ? `<p class="thanks">${t.thanks}</p>` : ''}
+      <h3>${t.latestReports}</h3>
+      <ul class="plain">${reports.slice(0, 6).map(r => `<li>${r.kind === 'gone' ? '🔴' : '🟢'} ${fmtTime(r.at)} · ${ago(r.at, t)} · ${r.mine ? t.yourReport : t.demoReport}${r.corrected ? ` (${t.corrected})` : ''}</li>`).join('') || `<li>${t.never}</li>`}</ul>
     </section>
 
-    <section class="card">
-      <h2>${t.ups}</h2>
+    <section class="card" id="ups" aria-labelledby="upsH">
+      <h2 id="upsH">${t.ups}</h2>
       <div class="grid">
-        <label>${t.battery}<input type="number" id="ah" min="20" max="400" step="10" value="${ups.ah}"></label>
-        <label>${t.fans}<input type="number" id="fans" min="0" max="10" value="${ups.fans}"></label>
-        <label>${t.lights}<input type="number" id="lights" min="0" max="20" value="${ups.lights}"></label>
-        <label>${t.fridge}<select id="fridge"><option value="0" ${!ups.fridge?'selected':''}>${t.no}</option><option value="1" ${ups.fridge?'selected':''}>${t.yes}</option></select></label>
+        <label>${t.voltage}<select id="u-voltage">${[12, 24, 48].map(v => `<option value="${v}" ${ups.voltage === v ? 'selected' : ''}>${v}V</option>`).join('')}</select></label>
+        <label>${t.ah}<input type="number" id="u-ah" min="10" max="1000" step="10" value="${ups.ah}"></label>
+        <label>${t.battType}<select id="u-type">${Object.keys(BATTERY_TYPES).map(k => `<option value="${k}" ${ups.type === k ? 'selected' : ''}>${t.types[k]}</option>`).join('')}</select></label>
+        <label>${t.health}<input type="number" id="u-health" min="30" max="100" value="${ups.health}"></label>
+        <label>${t.dod}<input type="number" id="u-dod" min="10" max="95" value="${ups.dod}"></label>
+        <label>${t.eff}<input type="number" id="u-efficiency" min="50" max="99" value="${ups.efficiency}"></label>
+        <label>${t.load}<input type="number" id="u-loadW" min="1" max="10000" step="1" value="${ups.loadW}"></label>
+        <label>${t.outageH}<input type="number" id="u-outageHours" min="0" max="24" step="0.5" value="${ups.outageHours}"></label>
       </div>
-      <p class="backup">${t.backup}: <strong>${bk.hours.toFixed(1)} ${t.hours}</strong> <span>(${t.load} ${bk.loadW} ${t.watt})</span></p>
-      <p><strong>${t.advice}:</strong> ${advice}</p>
+      <p class="addload">${t.addLoad}
+        ${[['fan', 75], ['light', 12], ['fridge', 150], ['tv', 100]].map(([k, w]) => `<button type="button" class="chip" data-add="${w}">+ ${t.appliances[k]}</button>`).join('')}
+      </p>
+      <div id="upsOut">${upsResultHtml(t)}</div>
     </section>
 
-    <section class="card heat">
-      <h2>🌡️ ${t.heat}</h2>
-      <ul>${t.heatTips.map(x => `<li>${x}</li>`).join('')}</ul>
+    <section class="card" id="tips" aria-labelledby="tipsH">
+      <h2 id="tipsH">${t.tips}</h2>
+      ${t.tipGroups.map(([h, items]) => `<h3>${h}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`).join('')}
+      <h3>🌡️ ${t.heat}</h3>
+      <ul>${t.heatTips.map(i => `<li>${i}</li>`).join('')}</ul>
     </section>
-    <footer>BijliSaathi · #social-good · AWS Amplify Your Ideas</footer>
-  </main>`;
 
-  $('#langBtn').onclick = () => { lang = lang === 'ur' ? 'en' : 'ur'; localStorage.setItem('bs-lang', lang); render(); };
-  $('#bigBtn').onclick = () => { big = !big; localStorage.setItem('bs-big', big ? '1' : '0'); render(); };
-  $('#areaSel').onchange = (e) => { areaId = e.target.value; thanked = false; localStorage.setItem('bs-area', areaId); render(); };
-  const report = (kind) => { myReports[areaId] = kind; thanked = true; localStorage.setItem('bs-reports', JSON.stringify(myReports)); render(); };
+    <section class="card" aria-labelledby="notifH">
+      <h2 id="notifH">${t.notif}</h2>
+      ${Object.entries(t.notifOpts).map(([k, v]) => `
+        <label class="toggle"><input type="checkbox" data-notif="${k}" ${notifPrefs[k] ? 'checked' : ''}> ${v}</label>`).join('')}
+      <p class="demo">${t.notifNote}</p>
+    </section>
+
+    <section class="card" id="impact" aria-labelledby="impactH">
+      <h2 id="impactH">${t.impact}</h2>
+      <div class="stats">
+        <div class="stat"><strong dir="ltr">${impact.totalReports}</strong><span>${t.impactLabels.total}</span></div>
+        <div class="stat"><strong dir="ltr">${impact.areasCovered}</strong><span>${t.impactLabels.areas}</span></div>
+        <div class="stat"><strong dir="ltr">${verifiedOutage}</strong><span>${t.impactLabels.outage}</span></div>
+        <div class="stat"><strong dir="ltr">${impact.restorationReports}</strong><span>${t.impactLabels.restored}</span></div>
+        <div class="stat"><strong dir="ltr">${impact.contributors}</strong><span>${t.impactLabels.contributors}</span></div>
+        <div class="stat"><strong dir="ltr">${impact.households}</strong><span>${t.impactLabels.households}</span></div>
+      </div>
+      <p class="demo">${t.impactNote}</p>
+    </section>
+
+    <section class="card" aria-labelledby="aboutH">
+      <h2 id="aboutH">${t.about}</h2>
+      <p>${t.problem}</p><p>${t.solution}</p><p>${t.impactText}</p>
+      <p class="demo">${t.privacy}</p>
+    </section>
+
+    <footer>${t.footer}<br><span dir="ltr">${TAGLINE}</span></footer>
+  </main>
+  ${showOnboard ? `
+  <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="obH">
+    <div class="modal">
+      <img src="/icon.svg" alt="" width="72" height="72">
+      <h2 id="obH">${t.onboardTitle}</h2>
+      <p>${t.onboardBody}</p>
+      <p dir="ltr" class="tagline">${TAGLINE}</p>
+      <div class="btnrow">
+        <button id="obDemo" class="accent big-btn">${t.exploreDemo}</button>
+        <button id="obStart" class="good big-btn">${t.start}</button>
+      </div>
+    </div>
+  </div>` : ''}`;
+
+  bind(t);
+}
+
+function bind(t) {
+  $('#langBtn').onclick = () => { lang = lang === 'ur' ? 'en' : 'ur'; store.set('bs-lang', lang); toast = ''; render(); };
+  $('#bigBtn').onclick = () => { big = !big; store.set('bs-big', big); render(); };
+  $('#contrastBtn').onclick = () => { contrast = !contrast; store.set('bs-contrast', contrast); render(); };
+  const closeOnboard = () => { showOnboard = false; onboarded = true; store.set('bs-onboarded', true); render(); $('#home').scrollIntoView({ behavior: 'smooth' }); };
+  $('#demoBtn').onclick = () => { if (showOnboard) closeOnboard(); else $('#schedule').scrollIntoView({ behavior: 'smooth' }); };
+  if ($('#obDemo')) $('#obDemo').onclick = closeOnboard;
+  if ($('#obStart')) $('#obStart').onclick = closeOnboard;
+
+  $('#provSel').onchange = (e) => { const c = citiesOf(e.target.value)[0]; areaId = areasOf(c)[0].id; store.set('bs-area', areaId); toast = ''; render(); };
+  $('#citySel').onchange = (e) => { areaId = areasOf(e.target.value)[0].id; store.set('bs-area', areaId); toast = ''; render(); };
+  $('#areaSel').onchange = (e) => { areaId = e.target.value; store.set('bs-area', areaId); toast = ''; render(); };
+  $('#search').oninput = (e) => {
+    const hits = searchAreas(e.target.value);
+    $('#searchResults').innerHTML = e.target.value.trim()
+      ? (hits.length
+        ? hits.map(x => `<button type="button" class="hit" data-area="${x.id}">${esc(x.city)} — ${esc(x.name)}, ${esc(x.locality)} <span class="badge">DEMO</span></button>`).join('')
+        : `<p class="demo">${t.noResults}</p>`)
+      : '';
+    document.querySelectorAll('[data-area]').forEach(b => b.onclick = () => {
+      areaId = b.dataset.area; store.set('bs-area', areaId); toast = ''; render();
+    });
+  };
+
+  const report = (kind) => {
+    const mine = myReports[areaId] || [];
+    const check = canReport(mine, kind);
+    if (!check.ok) { toast = check.reason === 'duplicate' ? t.duplicate : t.cooldown; render(); return; }
+    if (check.correction) mine.forEach(r => { if (!r.corrected) r.corrected = true; });
+    mine.push({ kind, at: Date.now() });
+    myReports[areaId] = mine;
+    store.set('bs-my-reports', myReports);
+    toast = check.correction ? t.correctionDone : t.thanks;
+    render();
+  };
   $('#repGone').onclick = () => report('gone');
   $('#repBack').onclick = () => report('back');
-  const bind = (id, key, num=true) => { $(id).oninput = (e) => { ups[key] = num ? Math.max(0, +e.target.value || 0) : e.target.value === '1'; render(); const el = $(id); el.focus(); if (num) el.setSelectionRange(el.value.length, el.value.length); }; };
-  bind('#ah','ah'); bind('#fans','fans'); bind('#lights','lights'); bind('#fridge','fridge',false);
+
+  const upsBind = (id, key) => {
+    const el = $(id);
+    el.oninput = () => {
+      ups[key] = key === 'type' ? el.value : Number(el.value);
+      if (key === 'type') { ups.dod = BATTERY_TYPES[el.value].dod; $('#u-dod').value = ups.dod; }
+      store.set('bs-ups', ups);
+      $('#upsOut').innerHTML = upsResultHtml(t);
+    };
+  };
+  ['voltage', 'ah', 'type', 'health', 'dod', 'efficiency', 'loadW', 'outageHours']
+    .forEach(k => upsBind(`#u-${k}`, k));
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    ups.loadW = Math.min(10000, (Number(ups.loadW) || 0) + Number(b.dataset.add));
+    $('#u-loadW').value = ups.loadW;
+    store.set('bs-ups', ups);
+    $('#upsOut').innerHTML = upsResultHtml(t);
+  });
+
+  document.querySelectorAll('[data-notif]').forEach(cb => cb.onchange = () => {
+    notifPrefs[cb.dataset.notif] = cb.checked;
+    store.set('bs-notif', notifPrefs);
+  });
 }
-render();
-setInterval(render, 60000);
+
+// Brief loading state, then the app (no fake data is fetched — demo data is local).
+document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+$('#app').innerHTML = `<div class="loading" role="status"><img src="/icon.svg" alt="" width="64" height="64"><p>${T[lang].loading}</p></div>`;
+setTimeout(render, 350);
+setInterval(() => { if (!showOnboard && document.activeElement.tagName !== 'INPUT') render(); }, 60000);
